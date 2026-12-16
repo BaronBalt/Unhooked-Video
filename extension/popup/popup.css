@@ -1,0 +1,28 @@
+:root { color-scheme: light dark; --accent: #e5322d; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 16px; min-width: 300px;
+  font: 15px -apple-system, system-ui, sans-serif;
+  background: Canvas; color: CanvasText;
+}
+h1 { font-size: 20px; margin: 0; }
+.sub { margin: 2px 0 14px; opacity: .6; font-size: 13px; }
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 0; border-bottom: 1px solid color-mix(in srgb, CanvasText 12%, transparent);
+}
+.row.master { font-weight: 600; }
+.row.disabled { opacity: .4; }
+.switch { position: relative; width: 50px; height: 30px; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; inset: 0; border-radius: 30px; cursor: pointer;
+  background: color-mix(in srgb, CanvasText 22%, transparent); transition: .2s;
+}
+.slider::before {
+  content: ""; position: absolute; width: 26px; height: 26px; left: 2px; top: 2px;
+  background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+}
+input:checked + .slider { background: var(--accent); }
+input:checked + .slider::before { transform: translateX(20px); }
+.note { font-size: 12px; opacity: .55; margin-top: 14px; }

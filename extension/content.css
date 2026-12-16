@@ -1,0 +1,96 @@
+/* ===== Unhooked =====
+   Varje regel aktiveras av en klass på <html> som content.js sätter.
+   Både mobilsajten (ytm-*, m.youtube.com) och desktop (ytd-*) täcks. */
+
+/* ---------- Startsidan ---------- */
+html.ytf-hideHome ytd-browse[page-subtype="home"] #contents,
+html.ytf-hideHome ytd-browse[page-subtype="home"] #header,
+html.ytf-hideHome ytm-browse[data-page-subtype="home"] ytm-rich-grid-renderer,
+html.ytf-hideHome ytm-browse[data-page-subtype="home"] ytm-section-list-renderer,
+html.ytf-hideHome ytm-pivot-bar-item-renderer:has(.pivot-home),
+html.ytf-hideHome ytm-pivot-bar-item-renderer:has(.pivot-w2w),
+html.ytf-hideHome ytd-guide-entry-renderer:has(a[href="/"]),
+html.ytf-hideHome ytd-mini-guide-entry-renderer:has(a[href="/"]),
+html.ytf-hideHome ytm-chip-cloud-renderer {
+  display: none !important;
+}
+
+/* ---------- Rekommenderade videor (watch-sidan) ---------- */
+html.ytf-hideRelated ytd-watch-flexy #secondary #related,
+html.ytf-hideRelated ytd-watch-flexy #related,
+html.ytf-hideRelated ytd-watch-next-secondary-results-renderer,
+html.ytf-hideRelated ytm-watch-next-secondary-results-renderer,
+html.ytf-hideRelated ytm-item-section-renderer[section-identifier="related-items"],
+html.ytf-hideRelated ytm-item-section-renderer[data-content-type="related"],
+html.ytf-hideRelated ytm-single-column-watch-next-results-renderer ytm-video-with-context-renderer,
+html.ytf-hideRelated ytm-single-column-watch-next-results-renderer ytm-compact-video-renderer,
+html.ytf-hideRelated ytm-single-column-watch-next-results-renderer ytm-rich-item-renderer,
+html.ytf-hideRelated ytm-single-column-watch-next-results-renderer ytm-reel-shelf-renderer,
+html.ytf-hideRelated ytm-single-column-watch-next-results-renderer ytm-shelf-renderer,
+html.ytf-hideRelated ytm-single-column-watch-next-results-renderer ytm-continuation-item-renderer {
+  display: none !important;
+}
+
+/* ---------- Shorts ---------- */
+html.ytf-hideShorts ytd-reel-shelf-renderer,
+html.ytf-hideShorts ytd-rich-shelf-renderer[is-shorts],
+html.ytf-hideShorts ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html.ytf-hideShorts ytd-video-renderer:has(a[href^="/shorts/"]),
+html.ytf-hideShorts ytd-grid-video-renderer:has(a[href^="/shorts/"]),
+html.ytf-hideShorts ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+html.ytf-hideShorts ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html.ytf-hideShorts ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html.ytf-hideShorts yt-tab-shape[tab-title="Shorts"],
+html.ytf-hideShorts ytm-reel-shelf-renderer,
+html.ytf-hideShorts ytm-shorts-lockup-view-model,
+html.ytf-hideShorts ytm-rich-section-renderer:has(ytm-reel-shelf-renderer),
+html.ytf-hideShorts ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model),
+html.ytf-hideShorts ytm-rich-item-renderer:has(a[href^="/shorts/"]),
+html.ytf-hideShorts ytm-video-with-context-renderer:has(a[href^="/shorts/"]),
+html.ytf-hideShorts ytm-compact-video-renderer:has(a[href^="/shorts/"]),
+html.ytf-hideShorts ytm-pivot-bar-item-renderer:has(.pivot-shorts),
+html.ytf-hideShorts grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+html.ytf-hideShorts .single-column-browse-results-tabs > a[href$="/shorts"] {
+  display: none !important;
+}
+
+/* ---------- Slutskärm & autoplay-förslag ---------- */
+html.ytf-hideEndscreen .ytp-ce-element,
+html.ytf-hideEndscreen .ytp-endscreen-content,
+html.ytf-hideEndscreen .ytp-videowall-still,
+html.ytf-hideEndscreen .ytp-autonav-endscreen-countdown-overlay,
+html.ytf-hideEndscreen .ytp-upnext,
+html.ytf-hideEndscreen .ytp-suggested-action,
+html.ytf-hideEndscreen .ytm-autonav-bar,
+html.ytf-hideEndscreen .videowall-endscreen,
+html.ytf-hideEndscreen ytm-autonav-endscreen-renderer {
+  display: none !important;
+}
+
+/* ---------- Kommentarer ---------- */
+html.ytf-hideComments ytd-comments#comments,
+html.ytf-hideComments #comments,
+html.ytf-hideComments ytm-comments-entry-point-header-renderer,
+html.ytf-hideComments ytm-comment-section-renderer,
+html.ytf-hideComments ytm-item-section-renderer:has(ytm-comments-entry-point-header-renderer),
+html.ytf-hideComments ytm-engagement-panel-section-list-renderer[panel-target-id*="comment"] {
+  display: none !important;
+}
+
+/* ---------- Utforska / Trendigt ---------- */
+html.ytf-hideExplore ytd-guide-section-renderer:has(a[href^="/feed/trending"]),
+html.ytf-hideExplore ytd-guide-entry-renderer:has(a[href^="/feed/trending"]),
+html.ytf-hideExplore ytd-guide-entry-renderer:has(a[href^="/feed/explore"]),
+html.ytf-hideExplore ytm-pivot-bar-item-renderer:has(.pivot-explore),
+html.ytf-hideExplore ytm-pivot-bar-item-renderer:has(.pivot-trending) {
+  display: none !important;
+}
+
+/* ---------- Algoritmhyllor i sökresultat ---------- */
+html.ytf-hideSearchSuggestions ytd-search ytd-shelf-renderer,
+html.ytf-hideSearchSuggestions ytd-search ytd-horizontal-card-list-renderer,
+html.ytf-hideSearchSuggestions ytm-search ytm-shelf-renderer,
+html.ytf-hideSearchSuggestions ytm-search ytm-horizontal-card-list-renderer,
+html.ytf-hideSearchSuggestions ytm-search ytm-reel-shelf-renderer {
+  display: none !important;
+}

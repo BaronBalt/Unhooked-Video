@@ -1,0 +1,91 @@
+name: Bygg och ladda upp till TestFlight
+
+on:
+  workflow_dispatch:        # kör manuellt från fliken Actions
+  push:
+    branches: [main]
+    paths: ["extension/**", "ci/**", ".github/workflows/**"]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      APP_NAME: "Unhooked"
+      BUNDLE_ID: ${{ vars.BUNDLE_ID }}
+      TEAM_ID: ${{ secrets.TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kontrollera inställningar
+        run: |
+          for v in BUNDLE_ID TEAM_ID ASC_KEY_ID ASC_ISSUER_ID; do
+            if [ -z "${!v}" ]; then echo "::error::$v saknas (se README)"; exit 1; fi
+          done
+          xcodebuild -version
+
+      - name: Lägg in App Store Connect API-nyckel
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/keys/AuthKey.p8" >> "$GITHUB_ENV"
+
+      - name: Skapa Xcode-projekt från tillägget
+        run: |
+          xcrun safari-web-extension-converter extension \
+            --project-location build \
+            --app-name "$APP_NAME" \
+            --bundle-identifier "$BUNDLE_ID" \
+            --ios-only --swift --copy-resources --no-open --no-prompt
+          find build -maxdepth 3 -name "*.xcodeproj"
+
+      - name: Appikon och exportinställningar
+        run: |
+          ICONSET=$(find build -type d -name "AppIcon.appiconset" | head -n1)
+          echo "Ikonmapp: $ICONSET"
+          rm -f "$ICONSET"/*
+          cp ci/icon-1024.png "$ICONSET/icon-1024.png"
+          cat > "$ICONSET/Contents.json" <<'JSON'
+          {"images":[{"filename":"icon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
+          JSON
+          sed "s/__TEAM_ID__/$TEAM_ID/" ci/ExportOptions.plist > build/ExportOptions.plist
+
+      - name: Arkivera (signeras automatiskt via API-nyckeln)
+        run: |
+          PROJ=$(find build -maxdepth 3 -name "*.xcodeproj" | head -n1)
+          xcodebuild archive \
+            -project "$PROJ" \
+            -scheme "$APP_NAME" \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/App.xcarchive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION=1.0.0 \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            INFOPLIST_KEY_ITSAppUsesNonExemptEncryption=NO \
+            -quiet
+
+      - name: Exportera och ladda upp till App Store Connect
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath build/App.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Städa nyckel
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
