@@ -110,17 +110,14 @@ html.ytf-hideAI [class*="you-chat" i],
 html.ytf-hideAI [class*="youchat" i],
 html.ytf-hideAI ytd-engagement-panel-section-list-renderer[target-id="PAyouchat"],
 html.ytf-hideAI button[aria-label="Ask" i],
-html.ytf-hideAI button[aria-label="Fråga" i],
-html.ytf-hideAI yt-button-view-model:has(button[aria-label="Ask" i]),
-html.ytf-hideAI yt-button-view-model:has(button[aria-label="Fråga" i]),
-html.ytf-hideAI button-view-model:has(button[aria-label="Ask" i]),
-html.ytf-hideAI button-view-model:has(button[aria-label="Fråga" i]) {
+html.ytf-hideAI button[aria-label="Fråga" i] {
   display: none !important;
 }
 
 /* ---------- Scroll lock on the watch page ---------- */
 html.ytf-lockScroll,
-html.ytf-lockScroll body {
+html.ytf-lockScroll body,
+html.ytf-lockScroll .ytf-noscroll {
   overflow: hidden !important;
   overscroll-behavior: none !important;
 }

@@ -61,13 +61,17 @@
   var AI_LABEL = /^(ask|ask about this video|fråga|fråga om videon|spør|spørg|fragen|demander|preguntar|chiedi|vraag|zapytaj|perguntar)\b/i;
   var AI_TEXT = /(ai[- ]generated|ai[- ]genererad|ai-sammanfattning|summarized by ai|sammanfattad av ai)/i;
 
+  var PROTECTED_BUTTONS = "ytm-segmented-like-dislike-button-renderer, like-button-view-model, dislike-button-view-model, segmented-like-dislike-button-view-model";
+
   function isYt(n) { return /^(ytm|ytd|yt)-/.test(n); }
 
-  function safeTarget(target, el) {
-    // Never hide the player or video title by accident.
-    if (target !== el && target.querySelector("video, ytm-slim-video-metadata-section-renderer, ytm-slim-video-information-renderer, #movie_player")) {
-      return el;
-    }
+  var PROTECTED = "video, #movie_player, ytm-slim-video-metadata-section-renderer, ytm-slim-video-information-renderer, ytm-slim-video-action-bar-renderer, ytm-segmented-like-dislike-button-renderer, like-button-view-model, dislike-button-view-model, segmented-like-dislike-button-view-model, ytd-menu-renderer, #top-level-buttons-computed";
+
+  function safeTarget(target, el, maxButtons) {
+    if (target === el) return el;
+    // Never hide the player, title or the like/dislike/share row by accident.
+    if (target.matches(PROTECTED) || target.querySelector(PROTECTED)) return el;
+    if (maxButtons && target.querySelectorAll("button, [role=button]").length > maxButtons) return el;
     return target;
   }
 
@@ -85,15 +89,16 @@
       return;
     }
     if (n === "button" || el.getAttribute("role") === "button") {
-      var label = (el.getAttribute("aria-label") || el.textContent || "").trim();
+      var label = (el.getAttribute("aria-label") || (el.querySelector("button, [role=button]") ? "" : el.textContent) || "").trim();
       if (label && label.length < 40 && AI_LABEL.test(label)) {
-        safeTarget(el.closest(BUTTON_WRAPPERS) || el, el).classList.add("ytf-ai-hidden");
+        if (el.closest(PROTECTED_BUTTONS)) return; // like/dislike etc.
+        safeTarget(el.closest(BUTTON_WRAPPERS) || el, el, 1).classList.add("ytf-ai-hidden");
       }
     }
     // Small text badges such as "AI-generated summary"
     if (el.childElementCount === 0 && el.textContent && el.textContent.length < 80 && AI_TEXT.test(el.textContent)) {
       var box = el.closest("ytm-expandable-metadata-renderer, ytd-expandable-metadata-renderer, ytm-item-section-renderer, ytd-structured-description-content-renderer > *");
-      if (box) safeTarget(box, el).classList.add("ytf-ai-hidden");
+      if (box) safeTarget(box, el, 2).classList.add("ytf-ai-hidden");
     }
   }
 
@@ -133,29 +138,49 @@
 
   // ---- Scroll lock on the watch page ----
   // With recommendations hidden there is nothing below the video, so stop the
-  // page itself from scrolling. Inner panels (description, comments) that have
-  // their own scroll area still scroll.
+  // page from scrolling. On m.youtube.com the area under the player is often
+  // its own scroll container, so that one is locked too. Panels (description,
+  // comments) don't contain the title/action bar and still scroll.
+  var WATCH_CONTENT = "ytm-slim-video-action-bar-renderer, ytm-slim-video-metadata-section-renderer, ytm-slim-video-information-renderer, ytm-single-column-watch-next-results-renderer, ytd-watch-metadata";
+
+  function isLocked() {
+    return root.classList.contains("ytf-lockScroll");
+  }
+
   function updateScrollLock() {
     var lock = settings.enabled && settings.lockWatchScroll && settings.hideRelated &&
                location.pathname === "/watch";
     root.classList.toggle("ytf-lockScroll", !!lock);
-    if (lock && window.scrollY > 0) window.scrollTo(0, 0);
+    if (!lock) return;
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+    // Lock every scroll container that holds the video title / action bar.
+    var anchor = document.querySelector(WATCH_CONTENT);
+    for (var el = anchor && anchor.parentElement; el && el !== root; el = el.parentElement) {
+      var oy = getComputedStyle(el).overflowY;
+      if (oy === "auto" || oy === "scroll" || el.scrollTop > 0) {
+        el.scrollTop = 0;
+        el.classList.add("ytf-noscroll");
+      }
+    }
   }
 
-  function canScroll(el) {
+  function nearestScroller(el) {
     for (; el && el !== document.body && el !== root; el = el.parentElement) {
       if (el.scrollHeight > el.clientHeight + 1) {
         var oy = getComputedStyle(el).overflowY;
-        if (oy === "auto" || oy === "scroll") return true;
+        if (oy === "auto" || oy === "scroll") return el;
       }
     }
-    return false;
+    return null;
   }
 
   document.addEventListener("touchmove", function (e) {
-    if (!root.classList.contains("ytf-lockScroll")) return;
+    if (!isLocked()) return;
     if (e.touches && e.touches.length > 1) return; // allow pinch zoom
-    if (!canScroll(e.target)) e.preventDefault();
+    var sc = nearestScroller(e.target);
+    if (!sc || sc.classList.contains("ytf-noscroll") || sc.querySelector(WATCH_CONTENT)) {
+      e.preventDefault();
+    }
   }, { passive: false });
 
   // ---- Autoplay ----
@@ -171,7 +196,10 @@
   // ---- Navigation ----
   // YouTube is a single-page app: the URL changes without a page load.
   var lastUrl = "";
+  var lockTicks = 0;
   function onTick() {
+    // Re-apply the lock for a few seconds after load: the page builds lazily.
+    if (isLocked() && lockTicks++ % 3 === 0) updateScrollLock();
     if (location.href !== lastUrl) {
       lastUrl = location.href;
       checkRedirect();

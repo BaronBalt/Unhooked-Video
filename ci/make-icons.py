@@ -2,46 +2,63 @@ from PIL import Image, ImageDraw
 import math, sys
 RED=(226,35,35,255)
 
-def hook_layer(S, color, scale, off):
-    im=Image.new("RGBA",(S,S),(0,0,0,0)); d=ImageDraw.Draw(im)
-    def P(x,y): return ((0.5+(x-0.5)*scale+off[0])*S, (0.5+(y-0.5)*scale+off[1])*S)
-    w=0.078
-    def stroke(pts, width):
-        r=width*scale*S/2
-        for i in range(len(pts)-1):
-            (x0,y0),(x1,y1)=P(*pts[i]),P(*pts[i+1])
-            n=max(2,int(math.hypot(x1-x0,y1-y0)/(r*0.15)))
-            for k in range(n+1):
-                x=x0+(x1-x0)*k/n; y=y0+(y1-y0)*k/n
-                d.ellipse([x-r,y-r,x+r,y+r],fill=color)
-    sx=0.62
-    # eye ring
-    ecx,ecy,er=sx,0.17,0.085
-    ring=[(ecx+er*math.cos(t*math.pi/60), ecy+er*math.sin(t*math.pi/60)) for t in range(121)]
-    stroke(ring, 0.055)
-    # shaft + bend + point as one path
+def hook_shapes():
+    """Return list of (kind, data) in unit coords, uncentered."""
+    w=0.085; sx=0.62
+    ecx,ecy,er,rw=sx,0.17,0.075,0.06
     cx,cy,r=0.44,0.60,0.18
-    path=[(sx,ecy+er),(sx,cy)]
-    path+=[(cx+r*math.cos(t*math.pi/40), cy+r*math.sin(t*math.pi/40)) for t in range(0,41)]
-    px=cx-r
-    path+=[(px,0.47)]
-    stroke(path, w)
-    # point + barb
-    hw=w/2
-    d.polygon([P(px,0.34),P(px-hw,0.47),P(px+hw,0.47)],fill=color)
-    d.polygon([P(px+hw*0.6,0.40),P(px+0.10,0.53),P(px+hw*0.6,0.50)],fill=color)
+    px=cx-r; ytip=0.35; ytaper=0.49
+    # centerline with widths
+    pts=[]
+    y0=ecy+er
+    for i in range(11): pts.append((sx, y0+(cy-y0)*i/10, w))
+    for i in range(1,61):
+        t=math.pi*i/60
+        pts.append((cx+r*math.cos(t), cy+r*math.sin(t), w))
+    for i in range(1,11): pts.append((px, cy+(ytaper-cy)*i/10, w))
+    taper=[]
+    for i in range(1,31):
+        f=i/30; taper.append(f)
+    left=[];right=[]
+    for i,(x,y,ww) in enumerate(pts):
+        a=pts[max(i-1,0)]; b=pts[min(i+1,len(pts)-1)]
+        dx,dy=b[0]-a[0],b[1]-a[1]; L=math.hypot(dx,dy) or 1
+        nx,ny=-dy/L,dx/L
+        left.append((x+nx*ww/2,y+ny*ww/2)); right.append((x-nx*ww/2,y-ny*ww/2))
+    # point: outer (left) edge stays straight, inner edge slants to the tip
+    ol=px-w/2
+    tip=[(ol, ytaper+(ytip-ytaper)*f) for f in taper]
+    inner=[(px+w/2 - w*f, ytaper+(ytip-ytaper)*f) for f in taper]
+    # orient: left list = one side; find which side is outer at the end
+    if left[-1][0] < right[-1][0]:
+        body=left+tip+[(ol+0.004,ytip)]+inner[::-1]+right[::-1]
+    else:
+        body=right+tip+[(ol+0.004,ytip)]+inner[::-1]+left[::-1]
+    # barb on the inner side (toward the shaft), pointing down-inward
+    edge=px+w/2
+    barb=[(edge-w*0.02/(ytaper-ytip)-0.002,ytaper-0.02),(edge+0.07,ytaper+0.125),(edge-0.004,ytaper+0.085)]
+    ring=(ecx,ecy,er,rw)
+    return body,barb,ring
+
+def render(S, scale, color, bg=None):
+    body,barb,ring=hook_shapes()
+    xs=[p[0] for p in body+barb]+[ring[0]-ring[2]-ring[3]/2, ring[0]+ring[2]+ring[3]/2]
+    ys=[p[1] for p in body+barb]+[ring[1]-ring[2]-ring[3]/2]
+    bx=(min(xs)+max(xs))/2; by=(min(ys)+max(ys))/2
+    size=max(max(xs)-min(xs),max(ys)-min(ys))
+    k=scale/size
+    T=lambda x,y:((0.5+(x-bx)*k)*S,(0.5+(y-by)*k)*S)
+    im=Image.new("RGBA",(S,S),bg or (0,0,0,0)); d=ImageDraw.Draw(im)
+    d.polygon([T(*p) for p in body],fill=color)
+    d.polygon([T(*p) for p in barb],fill=color)
+    ecx,ecy,er,rw=ring
+    o=(er+rw/2)*k*S; i=(er-rw/2)*k*S; c=T(ecx,ecy)
+    d.ellipse([c[0]-o,c[1]-o,c[0]+o,c[1]+o],fill=color)
+    d.ellipse([c[0]-i,c[1]-i,c[0]+i,c[1]+i],fill=bg or (0,0,0,0))
     return im
 
-def app_icon(path, size=1024):
-    S=size*4
-    bg=Image.new("RGBA",(S,S),(255,255,255,255))
-    bg.alpha_composite(hook_layer(S,RED,0.80,(0.0,0.02)))
-    bg.convert("RGB").resize((size,size),Image.LANCZOS).save(path)
-
-def toolbar(path,size):
-    S=size*8
-    hook_layer(S,RED,1.08,(-0.01,0.01)).resize((size,size),Image.LANCZOS).save(path)
-
 out=sys.argv[1]
-app_icon(f"{out}/icon-1024.png")
-for s in [16,32,48,96,128,256,512]: toolbar(f"{out}/icon-{s}.png",s)
+S=4096
+render(S,0.62,RED,(255,255,255,255)).convert("RGB").resize((1024,1024),Image.LANCZOS).save(f"{out}/icon-1024.png")
+for s in [16,32,48,96,128,256,512]:
+    render(s*8,0.90,RED).resize((s,s),Image.LANCZOS).save(f"{out}/icon-{s}.png")
