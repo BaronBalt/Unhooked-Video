@@ -18,7 +18,7 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Kontrollera inställningar
         run: |
@@ -42,7 +42,10 @@ jobs:
             --app-name "$APP_NAME" \
             --bundle-identifier "$BUNDLE_ID" \
             --ios-only --swift --copy-resources --no-open --no-prompt
-          find build -maxdepth 3 -name "*.xcodeproj"
+          PBX=$(find build -maxdepth 3 -name "project.pbxproj" | head -n1)
+          # Tvinga exakt bundle-ID (konverteraren ändrar skiftläge)
+          perl -pi -e 's/PRODUCT_BUNDLE_IDENTIFIER = "?[^";]*\.Extension"?;/PRODUCT_BUNDLE_IDENTIFIER = "$ENV{BUNDLE_ID}.Extension";/; s/PRODUCT_BUNDLE_IDENTIFIER = "?(?![^";]*\.Extension)[^";]*"?;/PRODUCT_BUNDLE_IDENTIFIER = "$ENV{BUNDLE_ID}";/' "$PBX"
+          grep -n "PRODUCT_BUNDLE_IDENTIFIER" "$PBX"
 
       - name: Appikon och exportinställningar
         run: |
@@ -55,7 +58,7 @@ jobs:
           JSON
           sed "s/__TEAM_ID__/$TEAM_ID/" ci/ExportOptions.plist > build/ExportOptions.plist
 
-      - name: Arkivera (signeras automatiskt via API-nyckeln)
+      - name: Arkivera (osignerat, signeras vid export)
         run: |
           PROJ=$(find build -maxdepth 3 -name "*.xcodeproj" | head -n1)
           xcodebuild archive \
@@ -64,12 +67,10 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath build/App.xcarchive \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             MARKETING_VERSION=1.0.0 \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             INFOPLIST_KEY_ITSAppUsesNonExemptEncryption=NO \
