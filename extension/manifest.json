@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Unhooked",
-  "description": "YouTube utan algoritmen: döljer rekommendationer och Shorts, öppnar dina prenumerationer.",
+  "description": "YouTube without the algorithm: hides recommendations and Shorts, opens your subscriptions.",
   "version": "1.0.0",
-  "default_locale": "sv",
+  "default_locale": "en",
   "icons": {
     "48": "icons/icon-48.png",
     "96": "icons/icon-96.png",

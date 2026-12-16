@@ -1,8 +1,8 @@
 /* ===== Unhooked =====
-   Varje regel aktiveras av en klass på <html> som content.js sätter.
-   Både mobilsajten (ytm-*, m.youtube.com) och desktop (ytd-*) täcks. */
+   Each rule is enabled by a class on <html> set by content.js.
+   Covers both the mobile site (ytm-*, m.youtube.com) and desktop (ytd-*). */
 
-/* ---------- Startsidan ---------- */
+/* ---------- Home page ---------- */
 html.ytf-hideHome ytd-browse[page-subtype="home"] #contents,
 html.ytf-hideHome ytd-browse[page-subtype="home"] #header,
 html.ytf-hideHome ytm-browse[data-page-subtype="home"] ytm-rich-grid-renderer,
@@ -15,7 +15,7 @@ html.ytf-hideHome ytm-chip-cloud-renderer {
   display: none !important;
 }
 
-/* ---------- Rekommenderade videor (watch-sidan) ---------- */
+/* ---------- Recommended videos (watch page) ---------- */
 html.ytf-hideRelated ytd-watch-flexy #secondary #related,
 html.ytf-hideRelated ytd-watch-flexy #related,
 html.ytf-hideRelated ytd-watch-next-secondary-results-renderer,
@@ -54,7 +54,7 @@ html.ytf-hideShorts .single-column-browse-results-tabs > a[href$="/shorts"] {
   display: none !important;
 }
 
-/* ---------- Slutskärm & autoplay-förslag ---------- */
+/* ---------- End screen & autoplay suggestions ---------- */
 html.ytf-hideEndscreen .ytp-ce-element,
 html.ytf-hideEndscreen .ytp-endscreen-content,
 html.ytf-hideEndscreen .ytp-videowall-still,
@@ -67,17 +67,24 @@ html.ytf-hideEndscreen ytm-autonav-endscreen-renderer {
   display: none !important;
 }
 
-/* ---------- Kommentarer ---------- */
+/* ---------- Comments ---------- */
+html.ytf-hideComments .ytf-comment-hidden,
 html.ytf-hideComments ytd-comments#comments,
 html.ytf-hideComments #comments,
 html.ytf-hideComments ytm-comments-entry-point-header-renderer,
+html.ytf-hideComments ytm-comments-entry-point-teaser-renderer,
 html.ytf-hideComments ytm-comment-section-renderer,
 html.ytf-hideComments ytm-item-section-renderer:has(ytm-comments-entry-point-header-renderer),
-html.ytf-hideComments ytm-engagement-panel-section-list-renderer[panel-target-id*="comment"] {
+html.ytf-hideComments ytm-item-section-renderer:has(ytm-comments-entry-point-teaser-renderer),
+html.ytf-hideComments [section-identifier*="comment" i],
+html.ytf-hideComments [panel-target-id*="comment" i],
+html.ytf-hideComments [target-id*="comment" i],
+html.ytf-hideComments [class*="comments-entry-point" i],
+html.ytf-hideComments [data-content-type="comments"] {
   display: none !important;
 }
 
-/* ---------- Utforska / Trendigt ---------- */
+/* ---------- Explore / Trending ---------- */
 html.ytf-hideExplore ytd-guide-section-renderer:has(a[href^="/feed/trending"]),
 html.ytf-hideExplore ytd-guide-entry-renderer:has(a[href^="/feed/trending"]),
 html.ytf-hideExplore ytd-guide-entry-renderer:has(a[href^="/feed/explore"]),
@@ -86,7 +93,7 @@ html.ytf-hideExplore ytm-pivot-bar-item-renderer:has(.pivot-trending) {
   display: none !important;
 }
 
-/* ---------- Algoritmhyllor i sökresultat ---------- */
+/* ---------- Algorithmic shelves in search results ---------- */
 html.ytf-hideSearchSuggestions ytd-search ytd-shelf-renderer,
 html.ytf-hideSearchSuggestions ytd-search ytd-horizontal-card-list-renderer,
 html.ytf-hideSearchSuggestions ytm-search ytm-shelf-renderer,
