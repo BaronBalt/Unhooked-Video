@@ -101,3 +101,26 @@ html.ytf-hideSearchSuggestions ytm-search ytm-horizontal-card-list-renderer,
 html.ytf-hideSearchSuggestions ytm-search ytm-reel-shelf-renderer {
   display: none !important;
 }
+
+/* ---------- AI features ---------- */
+html.ytf-hideAI .ytf-ai-hidden,
+html.ytf-hideAI [target-id*="youchat" i],
+html.ytf-hideAI [panel-target-id*="youchat" i],
+html.ytf-hideAI [class*="you-chat" i],
+html.ytf-hideAI [class*="youchat" i],
+html.ytf-hideAI ytd-engagement-panel-section-list-renderer[target-id="PAyouchat"],
+html.ytf-hideAI button[aria-label="Ask" i],
+html.ytf-hideAI button[aria-label="Fråga" i],
+html.ytf-hideAI yt-button-view-model:has(button[aria-label="Ask" i]),
+html.ytf-hideAI yt-button-view-model:has(button[aria-label="Fråga" i]),
+html.ytf-hideAI button-view-model:has(button[aria-label="Ask" i]),
+html.ytf-hideAI button-view-model:has(button[aria-label="Fråga" i]) {
+  display: none !important;
+}
+
+/* ---------- Scroll lock on the watch page ---------- */
+html.ytf-lockScroll,
+html.ytf-lockScroll body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}

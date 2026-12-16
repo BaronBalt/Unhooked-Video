@@ -10,6 +10,8 @@ var YTF_DEFAULTS = {
   redirectShorts: true,   // /shorts/ID -> regular player
   hideEndscreen: true,    // hide end screen suggestions
   hideComments: false,    // hide comments
+  hideAI: true,           // hide AI features (Ask button/panel, AI summaries)
+  lockWatchScroll: true,  // no empty scrolling below the player
   hideExplore: true,      // hide Explore/Trending
   hideSearchSuggestions: false // hide "people also watched" etc. in search
 };
@@ -23,6 +25,8 @@ var YTF_LABELS = {
   redirectShorts: "Open Shorts as regular videos",
   hideEndscreen: "Hide end screen & autoplay",
   hideComments: "Hide comments",
+  hideAI: "Hide AI features (Ask, summaries)",
+  lockWatchScroll: "Lock scrolling on video page",
   hideExplore: "Hide Explore / Trending",
   hideSearchSuggestions: "Hide algorithmic shelves in search"
 };
