@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Unhooked",
-  "description": "Gör YouTube algoritmfritt: döljer rekommendationer, Shorts och startsidan, och skickar dig till dina prenumerationer.",
+  "description": "YouTube utan algoritmen: döljer rekommendationer och Shorts, öppnar dina prenumerationer.",
   "version": "1.0.0",
   "default_locale": "sv",
   "icons": {
@@ -11,13 +11,24 @@
     "256": "icons/icon-256.png",
     "512": "icons/icon-512.png"
   },
-  "permissions": ["storage"],
-  "host_permissions": ["*://*.youtube.com/*"],
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.youtube.com/*"
+  ],
   "content_scripts": [
     {
-      "matches": ["*://*.youtube.com/*"],
-      "js": ["settings.js", "content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "*://*.youtube.com/*"
+      ],
+      "js": [
+        "settings.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_start",
       "all_frames": false
     }
